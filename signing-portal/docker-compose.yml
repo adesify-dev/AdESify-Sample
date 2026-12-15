@@ -1,0 +1,23 @@
+services:
+  signing-portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: adesify-signing-portal
+    ports:
+      - "8090:8090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - PORT=8090
+      - ADESIFY_ENGINE_URL=${ADESIFY_ENGINE_URL:-http://host.docker.internal:18080}
+      - ADESIFY_MOCK_PKI_URL=${ADESIFY_MOCK_PKI_URL:-http://host.docker.internal:18081}
+      - PORTAL_DATA_DIR=/app/data
+      - PORTAL_PUBLIC_URL=${PORTAL_PUBLIC_URL:-http://host.docker.internal:8090}
+      - CERTS_DIR=/storage/certs
+      - ADESIFY_TSA_PROFILE=${ADESIFY_TSA_PROFILE:-test}
+      - ADESIFY_JWT_TOKEN=${ADESIFY_JWT_TOKEN:-}
+      - STATIC_DIR=/app/static
+    volumes:
+      - ./data:/app/data
+      - ${ADESIFY_CERTS_HOST_PATH:-C:/Projects/AdESify-Workspace/AdESify-Core/adesify-mock-pki/storage/certs}:/storage/certs:ro

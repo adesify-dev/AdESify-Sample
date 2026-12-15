@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.example
+*.log
+.DS_Store
+storage/portal/
+storage/certs/
+signing-portal/data/
+

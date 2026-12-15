@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link id="favicon-32" rel="icon" type="image/png" sizes="32x32" href="/favicon_dark-32x32.png" />
+    <link id="favicon-16" rel="icon" type="image/png" sizes="16x16" href="/favicon_dark-16x16.png" />
+    <link id="favicon-ico" rel="shortcut icon" type="image/x-icon" href="/favicon_dark.ico" />
+    <script>
+      (function () {
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        function apply(isDark) {
+          var theme = isDark ? 'dark' : 'light';
+          var l32 = document.getElementById('favicon-32');
+          var l16 = document.getElementById('favicon-16');
+          var lico = document.getElementById('favicon-ico');
+          if (l32) l32.href = '/favicon_' + theme + '-32x32.png';
+          if (l16) l16.href = '/favicon_' + theme + '-16x16.png';
+          if (lico) lico.href = '/favicon_' + theme + '.ico';
+        }
+        apply(mq.matches);
+        if (mq.addEventListener) {
+          mq.addEventListener('change', function (e) {
+            apply(e.matches);
+          });
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <title>AdESify Signing Portal</title>
+  </head>
+  <body class="bg-[#F8F7F4] text-[#111318] antialiased selection:bg-[#111318] selection:text-white">
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

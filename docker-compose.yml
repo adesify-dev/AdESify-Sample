@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  adesify-mock-pki:
+    image: adesify/adesify-mock-pki:latest
+    container_name: adesify-mock-pki
+    ports:
+      - "18081:8081"
+    environment:
+      - SERVER_PORT=8081
+      - PKI_BASE_URL=http://adesify-mock-pki:8081
+      - PKI_OUTPUT_DIR=/storage/certs
+    volumes:
+      - adesify-storage:/storage
+    networks:
+      - adesify-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  adesify-pades:
+    image: adesify/adesify-pades:latest
+    container_name: adesify-pades
+    ports:
+      - "18080:8080"
+    depends_on:
+      - adesify-mock-pki
+    environment:
+      - SERVER_PORT=8080
+      - ADESIFY_REVOCATION_SOFT_FAIL=true
+      - ADESIFY_TRUSTSTORE_PATH=/storage/certs/truststore.p12
+      - ADESIFY_TRUSTSTORE_PASSWORD=changeit
+      - ADESIFY_TSA_TEST_URL=http://adesify-mock-pki:8081/tsa
+    volumes:
+      - adesify-storage:/storage
+    networks:
+      - adesify-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  adesify-storage:
+
+networks:
+  adesify-net:
+    driver: bridge

@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --surface-canvas: #f8f7f4;
+    --surface-paper: #ffffff;
+    --surface-subtle: #f2f0eb;
+    --border-hairline: #e6e3dc;
+    --border-strong: #d3cec4;
+    --ink-primary: #111318;
+    --ink-secondary: #57534e;
+    --ink-muted: #8a847b;
+    --accent-seal: #1d4ed8;
+    --accent-valid: #15803d;
+    --accent-warn: #b45309;
+    --accent-danger: #be123c;
+  }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--surface-canvas);
+    color: var(--ink-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile button & surface primitives */
+.portal-surface {
+  background: var(--surface-paper);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 1px 2px rgba(17, 19, 24, 0.03);
+}
+
+.portal-btn-primary {
+  background: #111318;
+  color: #ffffff;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 120ms ease, opacity 150ms ease;
+}
+.portal-btn-primary:hover:not(:disabled) {
+  background: #272a33;
+}
+.portal-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.portal-btn-secondary {
+  background: #ffffff;
+  color: #111318;
+  border: 1px solid var(--border-hairline);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+.portal-btn-secondary:hover:not(:disabled) {
+  background: #f2f0eb;
+  border-color: var(--border-strong);
+}
+.portal-btn-secondary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.portal-input {
+  background: #ffffff;
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.portal-input:focus {
+  outline: none;
+  border-color: #111318;
+  box-shadow: 0 0 0 3px rgba(17, 19, 24, 0.08);
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-enter {
+  animation: fadeSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
