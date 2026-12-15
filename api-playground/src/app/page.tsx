@@ -36,6 +36,8 @@ import {
   createCocTemplate,
   createDeferCompleteTemplate,
   createDeferInitTemplate,
+  createExtendDeferCompleteTemplate,
+  createExtendDeferInitTemplate,
   createExtendTemplate,
   createPrepareTemplate,
   createSignDirectTemplate,
@@ -52,6 +54,9 @@ import {
   DeferInitRequestDto,
   DeferInitResponseDto,
   EnvelopeRequestDto,
+  ExtendDeferCompleteRequestDto,
+  ExtendDeferInitRequestDto,
+  ExtendMode,
   ExtendRequestDto,
   FieldDto,
   GenerateCocRequestDto,
@@ -247,9 +252,18 @@ export default function ShowcasePage() {
         MOCK_PKI_CERT_PROFILES[0]
       )
     );
+  const [extendMode, setExtendMode] = useState<ExtendMode>("direct");
   const [extendPayload, setExtendPayload] = useState<ExtendRequestDto>(() =>
     createExtendTemplate(buildSamplePdfBase64("nda-anchor"))
   );
+  const [extendDeferInitPayload, setExtendDeferInitPayload] =
+    useState<ExtendDeferInitRequestDto>(() =>
+      createExtendDeferInitTemplate(buildSamplePdfBase64("nda-anchor"))
+    );
+  const [extendDeferCompletePayload, setExtendDeferCompletePayload] =
+    useState<ExtendDeferCompleteRequestDto>(() =>
+      createExtendDeferCompleteTemplate(buildSamplePdfBase64("nda-anchor"))
+    );
   const [verifyPayload, setVerifyPayload] = useState<VerifyRequestDto>(() =>
     createVerifyTemplate(buildSamplePdfBase64("nda-anchor"))
   );
@@ -261,6 +275,10 @@ export default function ShowcasePage() {
   const [deferInitResult, setDeferInitResult] =
     useState<DeferInitResponseDto | null>(null);
   const [externalSignature, setExternalSignature] = useState<string | null>(null);
+  const [extendDeferInitResult, setExtendDeferInitResult] =
+    useState<DeferInitResponseDto | null>(null);
+  const [externalTsaToken, setExternalTsaToken] = useState<string | null>(null);
+  const [mockTsaProfile, setMockTsaProfile] = useState<string>("default");
   const [verificationResult, setVerificationResult] =
     useState<VerificationResponseDto | null>(null);
 
@@ -274,6 +292,9 @@ export default function ShowcasePage() {
   const [deferLoadingStep, setDeferLoadingStep] = useState<1 | 2 | 3 | null>(
     null
   );
+  const [extendDeferLoadingStep, setExtendDeferLoadingStep] = useState<
+    1 | 2 | 3 | null
+  >(null);
   const [lastEndpoint, setLastEndpoint] = useState<string>("/v1/pades/prepare");
   const [lastSchema, setLastSchema] = useState<string>("EnvelopeRequestDto");
   const [responsePayload, setResponsePayload] = useState<unknown>(null);
@@ -296,6 +317,7 @@ export default function ShowcasePage() {
       : `/storage/output/step2_signed_${originalFilename}`;
 
   const step3SourcePath = step2DestPath;
+  const step3InitDestPath = `/storage/output/step3_extend_init_${originalFilename}`;
   const step3DestPath = `/storage/output/step3_extended_${originalFilename}`;
 
   const step4SourcePath = step3DestPath;
@@ -308,6 +330,8 @@ export default function ShowcasePage() {
     setDocumentLabel(`Original: ${originalFilename}`);
     setDeferInitResult(null);
     setExternalSignature(null);
+    setExtendDeferInitResult(null);
+    setExternalTsaToken(null);
     setVerificationResult(null);
     setResponsePayload(null);
     setStatusCode(null);
@@ -325,6 +349,8 @@ export default function ShowcasePage() {
       createDeferCompleteTemplate(initialBase64, "MEUCI...", selectedCert)
     );
     setExtendPayload(createExtendTemplate(initialBase64));
+    setExtendDeferInitPayload(createExtendDeferInitTemplate(initialBase64));
+    setExtendDeferCompletePayload(createExtendDeferCompleteTemplate(initialBase64));
     setVerifyPayload(createVerifyTemplate(initialBase64));
     setCocPayload(createCocTemplate());
   };
@@ -335,6 +361,8 @@ export default function ShowcasePage() {
     setActiveStep(target.defaultStep);
     setLeftPaneTab("controls");
     setCompletedSteps({});
+    setExtendDeferInitResult(null);
+    setExternalTsaToken(null);
     const stepMeta = STEP_META[target.defaultStep];
     setLastEndpoint(stepMeta.endpoint);
     setLastSchema(stepMeta.schemaName);
@@ -345,9 +373,33 @@ export default function ShowcasePage() {
   const handleSelectStep = (stepId: StepId) => {
     setActiveStep(stepId);
     setLeftPaneTab("controls");
+    if (stepId === "extend" && extendMode === "deferred") {
+      if (extendDeferInitResult) {
+        setLastEndpoint("/v1/pades/extend-defer-complete");
+        setLastSchema("ExtendDeferCompleteRequestDto");
+      } else {
+        setLastEndpoint("/v1/pades/extend-defer-init");
+        setLastSchema("ExtendDeferInitRequestDto");
+      }
+      return;
+    }
     const stepMeta = STEP_META[stepId];
     setLastEndpoint(stepMeta.endpoint);
     setLastSchema(stepMeta.schemaName);
+  };
+
+  const handleExtendModeChange = (nextMode: ExtendMode) => {
+    setExtendMode(nextMode);
+    if (nextMode === "direct") {
+      setLastEndpoint("/v1/pades/extend");
+      setLastSchema("ExtendRequestDto");
+    } else if (extendDeferInitResult) {
+      setLastEndpoint("/v1/pades/extend-defer-complete");
+      setLastSchema("ExtendDeferCompleteRequestDto");
+    } else {
+      setLastEndpoint("/v1/pades/extend-defer-init");
+      setLastSchema("ExtendDeferInitRequestDto");
+    }
   };
 
   // Propagate new PDF across downstream payloads
@@ -369,6 +421,10 @@ export default function ShowcasePage() {
         document: { ...prev.document, source: { base64: nextPdf } },
       }));
       setExtendPayload((prev) => ({
+        ...prev,
+        document: { ...prev.document, source: { base64: nextPdf } },
+      }));
+      setExtendDeferInitPayload((prev) => ({
         ...prev,
         document: { ...prev.document, source: { base64: nextPdf } },
       }));
@@ -394,6 +450,8 @@ export default function ShowcasePage() {
     setVerificationResult(null);
     setDeferInitResult(null);
     setExternalSignature(null);
+    setExtendDeferInitResult(null);
+    setExternalTsaToken(null);
     setCompletedSteps({});
   };
 
@@ -405,6 +463,8 @@ export default function ShowcasePage() {
     setVerificationResult(null);
     setDeferInitResult(null);
     setExternalSignature(null);
+    setExtendDeferInitResult(null);
+    setExternalTsaToken(null);
     setCompletedSteps({});
   };
 
@@ -803,6 +863,166 @@ export default function ShowcasePage() {
     }
   };
 
+  const executeExtendDeferPhase1 = async () => {
+    setExtendDeferLoadingStep(1);
+    try {
+      const initWithPaths: ExtendDeferInitRequestDto = {
+        ...extendDeferInitPayload,
+        document: {
+          ...extendDeferInitPayload.document,
+          source: {
+            ...extendDeferInitPayload.document.source,
+            path: step3SourcePath,
+          },
+          destination: {
+            ...extendDeferInitPayload.document.destination,
+            path: step3InitDestPath,
+          },
+        },
+      };
+
+      const { ok, json } = await callAdesifyEndpoint(
+        "/v1/pades/extend-defer-init",
+        "ExtendDeferInitRequestDto",
+        initWithPaths
+      );
+
+      if (ok && json?.data) {
+        const initData = json.data as DeferInitResponseDto;
+        setExtendDeferInitResult(initData);
+        const intermediatePath =
+          initData.documentInitialized?.intermediatePdfPath || step3InitDestPath;
+        const placeholderB64 =
+          initData.destination?.base64 || currentPdfBase64;
+        setCurrentPdfBase64(placeholderB64);
+        setDocumentLabel(`Step 3 Extend Defer Init: DSS embedded & digest computed`);
+        setExtendDeferCompletePayload((prev) => ({
+          ...prev,
+          document: {
+            documentId:
+              initData.documentInitialized?.documentId ||
+              extendDeferInitPayload.document.documentId,
+            source: {
+              base64: placeholderB64,
+              path: intermediatePath,
+            },
+            destination: {
+              returnBase64: true,
+              path: step3DestPath,
+            },
+          },
+        }));
+      } else if (!ok) {
+        setLeftPaneTab("response");
+      }
+    } finally {
+      setExtendDeferLoadingStep(null);
+    }
+  };
+
+  const executeExtendExternalTsa = async () => {
+    const hashBase64 =
+      extendDeferInitResult?.documentInitialized?.payloadToSignBase64 ||
+      extendDeferInitResult?.hash;
+    if (!hashBase64) return;
+
+    const hashAlgorithm =
+      extendDeferInitResult?.documentInitialized?.algorithm ||
+      extendDeferInitPayload.digestAlgorithm ||
+      "SHA-256";
+
+    setExtendDeferLoadingStep(2);
+    const t0 = performance.now();
+    try {
+      const res = await fetch("/api/pki/api/mock-timestamp", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          hashBase64,
+          hashAlgorithm,
+          tsaProfile: mockTsaProfile || "default",
+        }),
+      });
+      const dt = Math.round(performance.now() - t0);
+      const json = await res.json();
+      setLastEndpoint("/api/pki/api/mock-timestamp (adesify-mock-pki)");
+      setLastSchema("MockTimestampRequestDto");
+      setResponsePayload(json);
+      setStatusCode(res.status);
+      setDurationMs(dt);
+
+      if (res.ok && json?.timestampTokenBase64) {
+        setExternalTsaToken(json.timestampTokenBase64);
+        setExtendDeferCompletePayload((prev) => ({
+          ...prev,
+          tsaTokenBase64: json.timestampTokenBase64,
+        }));
+      } else if (!res.ok) {
+        setLeftPaneTab("response");
+      }
+    } finally {
+      setExtendDeferLoadingStep(null);
+    }
+  };
+
+  const executeExtendDeferPhase2 = async () => {
+    setExtendDeferLoadingStep(3);
+    try {
+      const intermediatePath =
+        extendDeferInitResult?.documentInitialized?.intermediatePdfPath ||
+        step3InitDestPath;
+      const completeWithPaths: ExtendDeferCompleteRequestDto = {
+        ...extendDeferCompletePayload,
+        document: {
+          ...extendDeferCompletePayload.document,
+          source: {
+            ...extendDeferCompletePayload.document.source,
+            path: intermediatePath,
+          },
+          destination: {
+            ...extendDeferCompletePayload.document.destination,
+            path: step3DestPath,
+          },
+        },
+      };
+
+      const { ok, json } = await callAdesifyEndpoint(
+        "/v1/pades/extend-defer-complete",
+        "ExtendDeferCompleteRequestDto",
+        completeWithPaths
+      );
+
+      const outB64 =
+        json?.data?.documents?.[0]?.destination?.base64 ||
+        json?.data?.documents?.[0]?.base64;
+
+      if (ok) {
+        setCompletedSteps((prev) => ({ ...prev, extend: true }));
+        if (outB64) {
+          syncPdfAcrossPayloads(
+            outB64,
+            `Step 3 Deferred Extended: step3_extended_${originalFilename}`
+          );
+        } else {
+          setDocumentLabel(
+            `Step 3 Deferred Extended: step3_extended_${originalFilename}`
+          );
+        }
+
+        // Auto-advance to verify
+        setActiveStep("verify");
+        setLastEndpoint(STEP_META["verify"].endpoint);
+        setLastSchema(STEP_META["verify"].schemaName);
+      } else {
+        setLeftPaneTab("response");
+      }
+    } finally {
+      setExtendDeferLoadingStep(null);
+    }
+  };
+
   const executeVerify = async () => {
     setLoading(true);
     try {
@@ -951,6 +1171,40 @@ export default function ShowcasePage() {
               },
             };
       case "extend":
+        if (extendMode === "deferred") {
+          const intermediatePath =
+            extendDeferInitResult?.documentInitialized?.intermediatePdfPath ||
+            step3InitDestPath;
+          return extendDeferInitResult
+            ? {
+                ...extendDeferCompletePayload,
+                document: {
+                  ...extendDeferCompletePayload.document,
+                  source: {
+                    ...extendDeferCompletePayload.document.source,
+                    path: intermediatePath,
+                  },
+                  destination: {
+                    ...extendDeferCompletePayload.document.destination,
+                    path: step3DestPath,
+                  },
+                },
+              }
+            : {
+                ...extendDeferInitPayload,
+                document: {
+                  ...extendDeferInitPayload.document,
+                  source: {
+                    ...extendDeferInitPayload.document.source,
+                    path: step3SourcePath,
+                  },
+                  destination: {
+                    ...extendDeferInitPayload.document.destination,
+                    path: step3InitDestPath,
+                  },
+                },
+              };
+        }
         return {
           ...extendPayload,
           document: {
@@ -1316,13 +1570,28 @@ export default function ShowcasePage() {
 
                 {activeStep === "extend" && (
                   <ExtendFlow
+                    mode={extendMode}
+                    onChangeMode={handleExtendModeChange}
                     payload={extendPayload}
-                    sourcePath={step3SourcePath}
-                    destPath={step3DestPath}
-                    isLocked={isCurrentStepLocked}
                     onChangePayload={setExtendPayload}
                     onExecute={executeExtend}
                     loading={loading}
+                    deferInitPayload={extendDeferInitPayload}
+                    deferCompletePayload={extendDeferCompletePayload}
+                    deferInitResult={extendDeferInitResult}
+                    externalTsaToken={externalTsaToken}
+                    mockTsaProfile={mockTsaProfile}
+                    onChangeMockTsaProfile={setMockTsaProfile}
+                    onChangeDeferInitPayload={setExtendDeferInitPayload}
+                    onChangeDeferCompletePayload={setExtendDeferCompletePayload}
+                    onRunDeferPhase1Init={executeExtendDeferPhase1}
+                    onRunExternalTsa={executeExtendExternalTsa}
+                    onRunDeferPhase2Complete={executeExtendDeferPhase2}
+                    deferLoadingStep={extendDeferLoadingStep}
+                    sourcePath={step3SourcePath}
+                    initDestPath={step3InitDestPath}
+                    destPath={step3DestPath}
+                    isLocked={isCurrentStepLocked}
                   />
                 )}
 

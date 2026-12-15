@@ -9,6 +9,18 @@ export type ExtendTargetLevel = "B-LT" | "B-LTA";
 
 export type RevocationStrategy = "OCSP_CRL" | "OCSP_ONLY" | "CRL_ONLY";
 
+export type ExtendDigestAlgorithm =
+  | "SHA-256"
+  | "SHA-384"
+  | "SHA-512"
+  | "SHA3-256"
+  | "SHA3-384"
+  | "SHA3-512"
+  | "SHAKE128"
+  | "SHAKE256";
+
+export type ExtendMode = "direct" | "deferred";
+
 export type MdpPermission =
   | "NO_CHANGES"
   | "FORM_FILLING"
@@ -191,10 +203,20 @@ export interface DeferInitRequestDto {
   digestAlgorithm?: string;
 }
 
-export interface DeferInitResponseDto {
+export interface DocumentInitResultDto {
   documentId: string;
-  hash: string;
-  estimatedSignatureSize: number;
+  intermediatePdfPath?: string;
+  payloadToSignBase64: string;
+  rawAttributesBase64?: string;
+  byteRange?: string;
+  algorithm?: string;
+}
+
+export interface DeferInitResponseDto {
+  documentInitialized?: DocumentInitResultDto;
+  documentId?: string;
+  hash?: string;
+  estimatedSignatureSize?: number;
   destination?: DestinationDto & { base64?: string };
 }
 
@@ -232,7 +254,7 @@ export interface ExtendDeferInitRequestDto {
     destination: DestinationDto;
   };
   revocationStrategy?: RevocationStrategy;
-  digestAlgorithm?: string;
+  digestAlgorithm?: ExtendDigestAlgorithm;
 }
 
 export interface ExtendDeferCompleteRequestDto {
@@ -242,6 +264,18 @@ export interface ExtendDeferCompleteRequestDto {
     destination: DestinationDto;
   };
   tsaTokenBase64: string;
+}
+
+export interface MockTimestampRequestDto {
+  hashBase64: string;
+  hashAlgorithm?: string;
+  tsaProfile?: string;
+}
+
+export interface MockTimestampResponseDto {
+  timestampTokenBase64: string;
+  hashAlgorithm: string;
+  tsaProfile: string;
 }
 
 export interface CocParticipantDto {

@@ -2,6 +2,8 @@ import {
   DeferCompleteRequestDto,
   DeferInitRequestDto,
   EnvelopeRequestDto,
+  ExtendDeferCompleteRequestDto,
+  ExtendDeferInitRequestDto,
   ExtendRequestDto,
   GenerateCocRequestDto,
   MockPkiCertProfile,
@@ -349,6 +351,42 @@ export function createExtendTemplate(signedPdfBase64: string): ExtendRequestDto 
     targetLevel: "B-LTA",
     revocationStrategy: "OCSP_CRL",
     tsaProfile: "test",
+  };
+}
+
+export function createExtendDeferInitTemplate(
+  signedPdfBase64: string
+): ExtendDeferInitRequestDto {
+  return {
+    document: {
+      documentId: "doc-nda-01",
+      source: {
+        base64: signedPdfBase64,
+      },
+      destination: {
+        returnBase64: true,
+      },
+    },
+    revocationStrategy: "OCSP_CRL",
+    digestAlgorithm: "SHA-256",
+  };
+}
+
+export function createExtendDeferCompleteTemplate(
+  intermediatePdfBase64: string,
+  tsaTokenBase64: string = ""
+): ExtendDeferCompleteRequestDto {
+  return {
+    document: {
+      documentId: "doc-nda-01",
+      source: {
+        base64: intermediatePdfBase64,
+      },
+      destination: {
+        returnBase64: true,
+      },
+    },
+    tsaTokenBase64,
   };
 }
 
