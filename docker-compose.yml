@@ -2,7 +2,7 @@ version: "3.9"
 
 services:
   adesify-mock-pki:
-    image: adesify/adesify-mock-pki:latest
+    image: ghcr.io/adesify-dev/adesify-mock-pki:latest
     container_name: adesify-mock-pki
     ports:
       - "18081:8081"
@@ -21,7 +21,7 @@ services:
       retries: 5
 
   adesify-pades:
-    image: adesify/adesify-pades:latest
+    image: ghcr.io/adesify-dev/adesify-pades:latest
     container_name: adesify-pades
     ports:
       - "18080:8080"

@@ -2,6 +2,11 @@
 
 Reference applications demonstrating how to integrate the stateless **AdESify PAdES Engine (`adesify-pades`)** alongside **`adesify-mock-pki`** for PDF digital signing, long-term validation (`PAdES-B-T` / `PAdES-B-LT` / `PAdES-B-LTA`), 21 CFR Part 11 signature appearances, Certificate of Completion (CoC) generation, and cryptographic verification.
 
+**Documentation & Container Images:**
+- **AdESify Documentation:** [https://adesify.com/docs/](https://adesify.com/docs/) ([API Reference](https://adesify.com/docs/api-reference.html) · [Deployment Guide](https://adesify.com/docs/deployment.html) · [Dev & Testing Guide](https://adesify.com/docs/dev-testing.html) · [Playground & Demo Portal Guide](https://adesify.com/docs/api-playground-demo-portal.html))
+- **AdESify PAdES Engine Docker Image:** `ghcr.io/adesify-dev/adesify-pades:latest`
+- **AdESify Mock PKI Docker Image:** `ghcr.io/adesify-dev/adesify-mock-pki:latest`
+
 > **Disclaimer — Demo Use Only (Not for Production)**
 > The sample applications in this repository (including `signing-portal` and `api-playground`) are provided strictly for **demonstration and evaluation purposes** to showcase AdESify PAdES integration patterns and are **not intended for production use**. They omit production security controls such as user authentication, access control, identity verification, HSM/KMS key management, and hardened storage.
 >
@@ -55,7 +60,15 @@ Both sample apps talk to `adesify-pades` (`:18080`) and `adesify-mock-pki` (`:18
 ## 2. Quick Start
 
 ### Prerequisite: Running `adesify-pades` & `adesify-mock-pki`
-Ensure `adesify-pades` is reachable on `http://localhost:18080` and `adesify-mock-pki` on `http://localhost:18081` (either from your `AdESify-Core` stack or via the root Compose file):
+Both container images are published publicly on GitHub Container Registry (GHCR):
+
+```bash
+# Pull the official AdESify PAdES Engine & Mock PKI images
+docker pull ghcr.io/adesify-dev/adesify-pades:latest
+docker pull ghcr.io/adesify-dev/adesify-mock-pki:latest
+```
+
+Ensure `adesify-pades` is reachable on `http://localhost:18080` and `adesify-mock-pki` on `http://localhost:18081` (see the [Deployment Guide](https://adesify.com/docs/deployment.html) and [Dev & Testing Guide](https://adesify.com/docs/dev-testing.html), or start them via the root Compose file):
 
 ```bash
 docker compose up -d
