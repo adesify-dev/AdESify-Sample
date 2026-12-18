@@ -115,7 +115,7 @@ const STEP_META: Record<StepId, StepConfig> = {
   extend: {
     id: "extend",
     title: "3. Extend (LTV B-LT / B-LTA)",
-    endpoint: "/v1/pades/extend",
+    endpoint: "/v1/pades/extend-direct",
     schemaName: "ExtendRequestDto",
     icon: Archive,
   },
@@ -391,7 +391,7 @@ export default function ShowcasePage() {
   const handleExtendModeChange = (nextMode: ExtendMode) => {
     setExtendMode(nextMode);
     if (nextMode === "direct") {
-      setLastEndpoint("/v1/pades/extend");
+      setLastEndpoint("/v1/pades/extend-direct");
       setLastSchema("ExtendRequestDto");
     } else if (extendDeferInitResult) {
       setLastEndpoint("/v1/pades/extend-defer-complete");
@@ -835,7 +835,7 @@ export default function ShowcasePage() {
       };
 
       const { ok, json } = await callAdesifyEndpoint(
-        "/v1/pades/extend",
+        "/v1/pades/extend-direct",
         "ExtendRequestDto",
         extendWithPaths
       );

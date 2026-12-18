@@ -73,7 +73,7 @@ func TestParallelSequentialWorkflowAndCoC(t *testing.T) {
 				}
 			}
 			writeDest(doc)
-		case "/v1/pades/extend":
+		case "/v1/pades/extend-direct":
 			doc := body["document"].(map[string]any)
 			writeDest(doc)
 		case "/v1/pades/prepare-coc":
@@ -301,7 +301,7 @@ func TestQuorumSlotsWorkflowAndCoC(t *testing.T) {
 				mu.Unlock()
 			}
 			writeDest(doc)
-		case "/v1/pades/sign-direct", "/v1/pades/extend":
+		case "/v1/pades/sign-direct", "/v1/pades/extend-direct":
 			doc := body["document"].(map[string]any)
 			writeDest(doc)
 		case "/v1/pades/prepare-coc":

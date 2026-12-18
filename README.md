@@ -47,7 +47,7 @@ Both sample apps talk to `adesify-pades` (`:18080`) and `adesify-mock-pki` (`:18
 |  - /v1/pades/sign-direct          |<----->|    (signer1..4, Expired, Revoked)  |
 |  - /v1/pades/sign-defer-init      |       |  - Dynamic AIA OCSP Responder      |
 |  - /v1/pades/sign-defer-complete  |       |  - CRL Distribution Point          |
-|  - /v1/pades/extend               |       |  - RFC 3161 TSA Responder          |
+|  - /v1/pades/extend-direct               |       |  - RFC 3161 TSA Responder          |
 |  - /v1/pades/extend-defer-init    |       |  - Remote HSM Digest Signer        |
 |  - /v1/pades/extend-defer-complete|       |  - External Timestamp Endpoint     |
 |  - /v1/pades/verify               |       +------------------------------------+
@@ -123,6 +123,6 @@ Open **[http://localhost:3000](http://localhost:3000)** in your browser.
 | **1. Prepare Fields** | `POST /v1/pades/prepare` | `EnvelopeRequestDto` | Pre-allocating AcroForm widgets (`SIGNATURE`, `TEXT`, `IMAGE`, `CHECKBOX`, `RADIO`, `DROPDOWN`) via **PDF XY coordinates** or **Text Anchors**, plus optional `destination.security` encryption. |
 | **2. Direct Signing** | `POST /v1/pades/sign-direct` | `SignPassRequestDto` | Server-side PKCS#12 (`.p12`) signing (`B-B` / `B-T`), composite CFR 21 Part 11 appearances, dynamic placeholders (`{{cert:cn}}`, `{{date:...}}`), and negative testing with **Revoked** & **Expired** certificates. |
 | **3. Deferred Signing** | `POST /v1/pades/sign-defer-init`<br>`POST /v1/pades/sign-defer-complete` | `DeferInitRequestDto`<br>`DeferCompleteRequestDto` | 2-phase remote HSM / CSC signing: reserve byte-range & compute SHA-256 digest → sign digest externally via `adesify-mock-pki` → inject signature & RFC 3161 timestamp. |
-| **4. Extend (LTV)** | `POST /v1/pades/extend`<br>`POST /v1/pades/extend-defer-init`<br>`POST /v1/pades/extend-defer-complete` | `ExtendRequestDto`<br>`ExtendDeferInitRequestDto`<br>`ExtendDeferCompleteRequestDto` | Upgrading `B-T` signatures to `B-LT` or `B-LTA` by embedding OCSP/CRL into the PDF **DSS** dictionary and appending a `DocTimeStamp` — either directly or via 2-phase deferred extend with an external RFC 3161 TSA (`adesify-mock-pki` `/api/mock-timestamp`). |
+| **4. Extend (LTV)** | `POST /v1/pades/extend-direct`<br>`POST /v1/pades/extend-defer-init`<br>`POST /v1/pades/extend-defer-complete` | `ExtendRequestDto`<br>`ExtendDeferInitRequestDto`<br>`ExtendDeferCompleteRequestDto` | Upgrading `B-T` signatures to `B-LT` or `B-LTA` by embedding OCSP/CRL into the PDF **DSS** dictionary and appending a `DocTimeStamp` — either directly or via 2-phase deferred extend with an external RFC 3161 TSA (`adesify-mock-pki` `/api/mock-timestamp`). |
 | **5. Verify & Inspect** | `POST /v1/pades/verify` | `VerifyRequestDto` | Cryptographic verification of byte-range integrity, X.509 trust chain, LTV status, and visual overlay of `diagnostics.fields[]` coordinates. |
 | **6. Audit CoC PDF** | `POST /v1/pades/prepare-coc` | `GenerateCocRequestDto` | Rendering a standardized **Certificate of Completion (CoC)** audit trail PDF with participants, document SHA-256 hashes, and chronological events — ready to be sealed and extended to `PAdES-B-LTA`. |

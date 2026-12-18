@@ -469,7 +469,7 @@ export function createCocTemplate(): GenerateCocRequestDto {
         timestamp: "2026-11-13T14:25:40Z",
         event: "LTV_ARCHIVAL_EXTENDED",
         participantName: "Bob Lim (Treasury HSM)",
-        actorName: "AdESify Engine (/v1/pades/extend)",
+        actorName: "AdESify Engine (/v1/pades/extend-direct)",
         sessionContext: {
           ipAddress: "198.51.100.18",
           device: "Remote Cloud HSM / CSC API v2",

@@ -47,7 +47,7 @@ func (c *Client) SignDirect(ctx context.Context, req SignPassRequestDto) (map[st
 }
 
 func (c *Client) Extend(ctx context.Context, req ExtendRequestDto) (map[string]any, error) {
-	return c.doPost(ctx, c.engineURL+"/v1/pades/extend", req)
+	return c.doPost(ctx, c.engineURL+"/v1/pades/extend-direct", req)
 }
 
 func (c *Client) PrepareCoc(ctx context.Context, req GenerateCocRequestDto) (map[string]any, error) {

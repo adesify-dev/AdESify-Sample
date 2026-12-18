@@ -321,7 +321,7 @@ export default function ExtendFlow({
               ? "Resolving AIA OCSP/CRL & Appending DSS..."
               : isLocked
                 ? "Step 3 Completed (Locked)"
-                : `POST /v1/pades/extend — Upgrade to PAdES-${payload.targetLevel || "B-LTA"}`}
+                : `POST /v1/pades/extend-direct — Upgrade to PAdES-${payload.targetLevel || "B-LTA"}`}
           </button>
         </>
       ) : (
